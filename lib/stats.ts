@@ -18,3 +18,7 @@ export async function publicStats(): Promise<{ applications: number; certificate
     return null;
   }
 }
+
+/** Figure supplied by the institute's owner (not computed from the database). Update here if it changes. */
+export const GRADUATES_FIGURE = '520+';
+export const GRADUATES_SINCE = { en: 'October 2017', ru: 'октября 2017 года' };

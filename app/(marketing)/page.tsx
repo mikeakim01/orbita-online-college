@@ -9,7 +9,7 @@ import Reveal from '@/components/Reveal';
 import ProgramExplorer from '@/components/ProgramExplorer';
 import { FAQ, SectionHeading } from '@/components/PageHeader';
 import FlagStrip from '@/components/FlagStrip';
-import { publicStats } from '@/lib/stats';
+import { publicStats, GRADUATES_FIGURE, GRADUATES_SINCE } from '@/lib/stats';
 
 export const metadata = {
   title: { absolute: site.name + ': IT, Cyber Security, Satellite, Energy, Water and Robotics online' },
@@ -126,6 +126,11 @@ export default async function Home() {
           <Reveal><SectionHeading kicker={t('Open to the world', 'Открыты для всего мира')} title={t('Applications welcome from students worldwide', 'Мы принимаем заявления от студентов со всего мира')} lead={t('Study online from wherever you are. These are some of the countries we welcome applicants from.', 'Учитесь онлайн, где бы вы ни находились. Вот лишь некоторые страны, из которых мы рады принимать заявления.')} /></Reveal>
         </div>
         <FlagStrip lang={lang} />
+        <div className="container">
+          <div className="pub-stats">
+            <div><strong>{GRADUATES_FIGURE}</strong><span className="muted">{t('students have graduated online since ' + GRADUATES_SINCE.en, 'студентов окончили обучение онлайн с ' + GRADUATES_SINCE.ru)}</span></div>
+          </div>
+        </div>
         {stats && (
           <div className="container">
             <div className="pub-stats">
