@@ -797,3 +797,4 @@ html { scroll-behavior: smooth; scroll-padding-top: calc(var(--nav-h) + 12px); }
 @media (prefers-reduced-motion: reduce) { .flag-track { animation: none; flex-wrap: wrap; width: auto; justify-content: center; } .flag-row[aria-hidden] { display: none; } .flag-row { flex-wrap: wrap; justify-content: center; } }
 .pub-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; text-align: center; margin-top: 8px; }
 .pub-stats strong { display: block; font-size: 38px; line-height: 1.1; }
+.progico.robotics { background: rgba(139, 92, 246, 0.14); border-color: rgba(139, 92, 246, 0.4); color: #a78bfa; }

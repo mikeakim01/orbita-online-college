@@ -12,7 +12,7 @@ import FlagStrip from '@/components/FlagStrip';
 import { publicStats } from '@/lib/stats';
 
 export const metadata = {
-  title: { absolute: site.name + ': IT, Cyber Security, Satellite, Energy and Water Engineering online' },
+  title: { absolute: site.name + ': IT, Cyber Security, Satellite, Energy, Water and Robotics online' },
   description: site.hero.text,
   alternates: { canonical: '/' },
   openGraph: { title: site.name, description: site.hero.text, url: '/', type: 'website' as const },
@@ -29,7 +29,7 @@ const steps = (t: (a: string, b: string) => string) => [
 const why = (t: (a: string, b: string) => string) =>
   [
     ['laptop', t('Flexible online learning', 'Гибкое онлайн-обучение'), t('Apply, upload documents, sit exams and manage your studies online, wherever you are.', 'Подавайте заявление, загружайте документы, сдавайте экзамены и управляйте учёбой онлайн из любой точки мира.')],
-    ['satellite', t('Technology-focused education', 'Технологическое образование'), t('Five faculties: Information Technology, Cyber Security, Satellite Systems, and two built around the energy and water challenges of developing countries.', 'Пять факультетов: информационные технологии, кибербезопасность, спутниковые системы и два факультета, посвящённых проблемам энергетики и водоснабжения развивающихся стран.')],
+    ['satellite', t('Technology-focused education', 'Технологическое образование'), t('Six faculties: Information Technology, Cyber Security, Satellite Systems, Robotics, and two built around the energy and water challenges of developing countries.', 'Шесть факультетов: информационные технологии, кибербезопасность, спутниковые системы, робототехника и два факультета, посвящённых проблемам энергетики и водоснабжения развивающихся стран.')],
     ['book', t('Structured academic pathways', 'Понятный путь обучения'), t('Move from a Bachelor to a Master and on to a PhD in the same faculty.', 'Переходите от бакалавриата к магистратуре и аспирантуре на том же факультете.')],
     ['shield', t('Digital assessment', 'Цифровая оценка знаний'), t('Timed online exams are graded on the server, with limited attempts for fairness.', 'Онлайн-экзамены с ограничением по времени проверяются на сервере, число попыток ограничено.')],
     ['award', t('Verifiable certificates', 'Проверяемые сертификаты'), t('Every certificate has its own ID and a public page where anyone can confirm it.', 'У каждого сертификата есть собственный номер и публичная страница, где любой может его проверить.')],
@@ -86,6 +86,7 @@ export default async function Home() {
               <li>{t('Technology education from Bachelor to doctoral level', 'Технологическое образование от бакалавриата до аспирантуры')}</li>
               <li>{t('Cyber security taught as a practical discipline', 'Кибербезопасность как практическая дисциплина')}</li>
               <li>{t('Satellite systems, from orbits to ground operations', 'Спутниковые системы: от орбит до наземных операций')}</li>
+              <li>{t('Robotics and automation, from sensors to autonomous machines', 'Робототехника и автоматизация: от датчиков до автономных машин')}</li>
               <li>{t('Energy and water engineering for the challenges developing countries face', 'Энергетика и водная инженерия для задач, стоящих перед развивающимися странами')}</li>
               <li>{t('Flexible digital learning and professional development', 'Гибкое цифровое обучение и профессиональное развитие')}</li>
             </ul>
@@ -102,7 +103,7 @@ export default async function Home() {
 
       <section className="band alt" aria-labelledby="fac-h">
         <div className="container">
-          <Reveal><SectionHeading kicker={t('Academic faculties', 'Факультеты')} title={t('Five faculties. One institute.', 'Пять факультетов. Один институт.')} lead={d(site.programsIntro)} action={<Link className="more" href="/faculties">{t('All faculties', 'Все факультеты')} <Icon name="arrow" size={16} /></Link>} /></Reveal>
+          <Reveal><SectionHeading kicker={t('Academic faculties', 'Факультеты')} title={t('Six faculties. One institute.', 'Шесть факультетов. Один институт.')} lead={d(site.programsIntro)} action={<Link className="more" href="/faculties">{t('All faculties', 'Все факультеты')} <Icon name="arrow" size={16} /></Link>} /></Reveal>
           <div className="fac-grid">
             {site.programs.map((p, i) => (
               <Reveal key={p.slug} delay={i * 90}>

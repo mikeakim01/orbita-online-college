@@ -32,6 +32,12 @@ const BACHELOR: Record<string, Block[]> = {
     { title: 'Year 3', items: ['Hydraulics and Hydraulic Structures', 'Water Treatment Engineering', 'Water Supply and Distribution Networks', 'Wastewater and Sanitation Engineering', 'Environmental Impact Assessment', 'Climate Change and Adaptation'] },
     { title: 'Year 4', items: ['Flood and Drought Risk Management', 'Irrigation and Water for Food Security', 'Solid Waste Management', 'Water Policy and Project Management', 'Industry Practicum', 'Final Examination and Graduation Thesis'] },
   ],
+  robotics: [
+    { title: 'Year 1', items: ['Mathematical Analysis', 'Linear Algebra and Analytic Geometry', 'Physics', 'Engineering Graphics and CAD', 'Programming (Python, C++)', 'Informatics', 'Professional English'] },
+    { title: 'Year 2', items: ['Differential Equations', 'Theoretical Mechanics', 'Electrical Circuits and Electronics', 'Probability and Statistics', 'Digital Logic and Microcontrollers', 'Materials Science'] },
+    { title: 'Year 3', items: ['Robot Kinematics and Dynamics', 'Control Theory', 'Sensors and Actuators', 'Embedded Systems', 'Computer Vision', 'Mechatronics Design'] },
+    { title: 'Year 4', items: ['Machine Learning for Robotics', 'Mobile Robots and Autonomous Navigation', 'Industrial Automation and PLCs', 'Robot Operating System (ROS)', 'Industry Practicum', 'Final Examination and Graduation Thesis'] },
+  ],
 };
 
 const MASTER: Record<string, Block[]> = {
@@ -57,6 +63,11 @@ const MASTER: Record<string, Block[]> = {
   water: [
     { title: 'Core modules', items: ['Advanced Hydrology and Water Resources', 'Water and Wastewater Treatment Technologies', 'Climate Adaptation Engineering', 'Integrated Water Resources Management', 'Environmental Modelling and GIS', 'Research Methodology'] },
     { title: 'Applied focus', items: ['Design of community water and sanitation systems in low-resource settings'] },
+    { title: 'Research and thesis', items: ['Research work', 'Master’s dissertation and defence'] },
+  ],
+  robotics: [
+    { title: 'Core modules', items: ['Advanced Robot Control', 'Motion Planning', 'Robot Perception and SLAM', 'Human–Robot Interaction', 'Research Methodology'] },
+    { title: 'Applied focus', items: ['Design, build and test of a working robotic system'] },
     { title: 'Research and thesis', items: ['Research work', 'Master’s dissertation and defence'] },
   ],
 };

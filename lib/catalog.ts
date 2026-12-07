@@ -40,6 +40,7 @@ export const TUITION: Record<string, Record<string, number>> = {
   'Satellite Systems': { Bachelor: 8800, Master: 9200, PhD: 9500 },
   'Renewable Energy Engineering': { Bachelor: 8000, Master: 8500, PhD: 9000 },
   'Water and Environmental Engineering': { Bachelor: 8000, Master: 8500, PhD: 9000 },
+  'Robotics and Automation': { Bachelor: 8300, Master: 8800, PhD: 9300 },
 };
 export const tuitionFor = (program: string, level: string): number | undefined => TUITION[program]?.[level];
 

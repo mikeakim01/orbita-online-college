@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
  * Original illustrations drawn for Icon Engineering Institute (no stock photos, no external files).
  * Every scene is a 400x240 SVG so it scales cleanly and works in light and dark mode.
  */
-export type SceneKind = 'it' | 'code' | 'cyber' | 'satellite' | 'crypto' | 'network' | 'cloud' | 'learn' | 'energy' | 'water';
+export type SceneKind = 'it' | 'code' | 'cyber' | 'satellite' | 'crypto' | 'network' | 'cloud' | 'learn' | 'energy' | 'water' | 'robotics';
 
 const COLORS: Record<SceneKind, [string, string]> = {
   it: ['#16365c', '#3478f6'],
@@ -17,6 +17,7 @@ const COLORS: Record<SceneKind, [string, string]> = {
   learn: ['#0d1f38', '#3478f6'],
   energy: ['#0d1f38', '#b45309'],
   water: ['#071426', '#0e7490'],
+  robotics: ['#0d1f38', '#5b3fd0'],
 };
 
 const W = '#ffffff';
@@ -96,6 +97,23 @@ function Motif({ kind }: { kind: SceneKind }): ReactNode {
           {[[60, 50], [330, 40], [350, 120], [40, 130], [290, 20]].map(([x, y]) => (
             <circle key={x + '' + y} cx={x} cy={y} r="2" fill={W} />
           ))}
+        </g>
+      );
+    case 'robotics':
+      return (
+        <g>
+          <path d="M40 210h320" stroke={W} strokeWidth="3" strokeLinecap="round" opacity=".6" />
+          <rect x="70" y="190" width="90" height="20" rx="5" fill={W} opacity=".9" />
+          <path d="M115 190v-46L195 96" stroke={W} strokeWidth="14" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+          <path d="M195 96l70 20" stroke={W} strokeWidth="12" strokeLinecap="round" fill="none" />
+          <circle cx="115" cy="144" r="13" fill="#a78bfa" stroke={W} strokeWidth="3" />
+          <circle cx="195" cy="96" r="13" fill="#a78bfa" stroke={W} strokeWidth="3" />
+          <path d="M265 116l22-10M265 116l22 12" stroke={W} strokeWidth="5" strokeLinecap="round" fill="none" />
+          <rect x="300" y="150" width="56" height="44" rx="10" fill={W} opacity=".9" />
+          <circle cx="318" cy="168" r="5" fill="#5b3fd0" />
+          <circle cx="338" cy="168" r="5" fill="#5b3fd0" />
+          <path d="M316 182h24M328 150v-14" stroke="#5b3fd0" strokeWidth="3" strokeLinecap="round" />
+          <circle cx="328" cy="132" r="4" fill="#fbbf24" />
         </g>
       );
     case 'energy':
@@ -199,12 +217,14 @@ export function sceneFor(name: string, faculty?: string): SceneKind {
   if (/cloud|devops|container/.test(n)) return 'cloud';
   if (/network|routing|switching/.test(n)) return 'network';
   if (/web|python|code|software/.test(n)) return 'code';
+  if (/robot|automation|mechatron|embedded|control system/.test(n)) return 'robotics';
   if (/energy|solar|power|wind|battery|grid|electric/.test(n)) return 'energy';
   if (/water|sanitation|hydro|environment|flood|irrigation/.test(n)) return 'water';
   if (/satellite|radio|antenna|ground|earth|orbit|space/.test(n)) return 'satellite';
   if (/cyber|security|hack|incident|forensic|defen/.test(n)) return 'cyber';
   if (faculty === 'cyber') return 'cyber';
   if (faculty === 'satellite') return 'satellite';
+  if (faculty === 'robotics') return 'robotics';
   if (faculty === 'energy') return 'energy';
   if (faculty === 'water') return 'water';
   return 'it';

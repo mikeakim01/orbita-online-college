@@ -29,12 +29,12 @@ export const site: {
   "appFee": "$1,200",
   "disclaimer": "",
   "hero": {
-    "kicker": "IT · CYBER SECURITY · SATELLITE · ENERGY · WATER",
+    "kicker": "IT · CYBER · SATELLITE · ENERGY · WATER · ROBOTICS",
     "title": "Engineer the systems the world runs on.",
-    "text": "Online Bachelor, Master and PhD programs in Information Technology, Cyber Security, Satellite Systems, Renewable Energy and Water Engineering."
+    "text": "Online Bachelor, Master and PhD programs in Information Technology, Cyber Security, Satellite Systems, Renewable Energy, Water Engineering and Robotics."
   },
-  "programsHeading": "Five faculties. One institute.",
-  "programsIntro": "Five faculties, each offering Bachelor, Master and PhD programs. The modules listed are the core of each degree.",
+  "programsHeading": "Six faculties. One institute.",
+  "programsIntro": "Six faculties, each offering Bachelor, Master and PhD programs. The modules listed are the core of each degree.",
   "programs": [
     {
       "name": "Information Technology",
@@ -109,6 +109,21 @@ export const site: {
         "Climate adaptation and flood management",
         "Environmental impact assessment",
         "Community water-system design project"
+      ]
+    },
+    {
+      "name": "Robotics and Automation",
+      "slug": "robotics",
+      "native": "",
+      "blurb": "Design, program and deploy robots and automated systems.",
+      "careers": "robotics engineer, automation engineer, controls engineer, computer-vision engineer.",
+      "modules": [
+        "Robot kinematics and control",
+        "Sensors and actuators",
+        "Embedded systems",
+        "Computer vision",
+        "Mobile robots and navigation",
+        "Robotics design project"
       ]
     }
   ],
