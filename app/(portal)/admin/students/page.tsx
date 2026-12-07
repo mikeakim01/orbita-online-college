@@ -64,7 +64,7 @@ export default async function AdminStudents({ searchParams }: { searchParams: { 
                   <td data-label="Approved">{r.approved}</td>
                   <td data-label="Certificates">{r.certs}</td>
                   <td data-label="Joined">{day(r.created)}</td>
-                  <td className="nolabel"><Link className="btn ghost sm" href={'/admin/applications?q=' + encodeURIComponent(r.email)}>Applications</Link></td>
+                  <td className="nolabel"><Link className="btn ghost sm" href={'/admin/applications?q=' + encodeURIComponent(r.email)}>Applications</Link> <a className="btn ghost sm" href={'/admin/students/' + r.id + '/transcript'} target="_blank" rel="noreferrer">Transcript</a></td>
                 </tr>
               ))}
             </tbody>

@@ -3,7 +3,7 @@ import fontkit from '@pdf-lib/fontkit';
 import QRCode from 'qrcode';
 import { site } from '@/lib/site';
 import { LOGO_PNG, LOGO_ASPECT } from '@/lib/certLogo';
-import { DEFAULT_DESIGN } from '@/lib/certStyles';
+import { DEFAULT_DESIGN, DEFAULT_TRANSCRIPT_DESIGN } from '@/lib/certStyles';
 import { FONT_REG, FONT_BOLD, FONT_ITAL, FONT_BI } from '@/lib/certFonts';
 
 export type CertificateData = {
@@ -181,6 +181,7 @@ type Kit = {
   ital: Font;
   boldItal: Font;
   putLogo: (x: number, y: number, h: number, opacity?: number) => void;
+  logo: Awaited<ReturnType<PDFDocument['embedPng']>>;
   ink: string;
   gold: string;
   muted: string;
@@ -195,7 +196,7 @@ async function makeKit(pdf: PDFDocument, size: [number, number], brand: Brand): 
   const boldItal = await pdf.embedFont(b64(FONT_BI), { subset: true });
   const logo = await pdf.embedPng(b64(LOGO_PNG));
   const putLogo = (x: number, y: number, h: number, opacity = 1) => page.drawImage(logo, { x: x - (h * LOGO_ASPECT) / 2, y: y - h / 2, width: h * LOGO_ASPECT, height: h, opacity });
-  return { pdf, page, W: size[0], H: size[1], reg, bold, ital, boldItal, putLogo, ink: brand.ink, gold: brand.accent, muted: brand.muted };
+  return { pdf, page, W: size[0], H: size[1], reg, bold, ital, boldItal, putLogo, logo, ink: brand.ink, gold: brand.accent, muted: brand.muted };
 }
 
 type Align = 'c' | 'l';
@@ -480,6 +481,310 @@ async function drawRoyal(k: Kit, c: CertificateData, brand: Brand, opts: { sampl
   seal(k, brand, c, cx, 156, 0.85, true);
   await qrBlock(k, c, 70, 66, 38);
   if (opts.sample) sampleMark(k);
+}
+
+
+// ======================================================================
+// Academic transcripts
+// ======================================================================
+export type TranscriptRecord = { code: string; title: string; date: Date; score: number; passed: boolean; attempts: number; serial?: string; stages: { label: string; score: number }[] };
+export type TranscriptData = { number: string; name: string; email: string; program: string; level: string; issued: Date; verifyBase: string; records: TranscriptRecord[] };
+
+function nextPage(k: Kit, size: [number, number]): Kit {
+  const page = k.pdf.addPage(size);
+  return { ...k, page, W: size[0], H: size[1], putLogo: (x, y, h, opacity = 1) => page.drawImage(k.logo, { x: x - (h * LOGO_ASPECT) / 2, y: y - h / 2, width: h * LOGO_ASPECT, height: h, opacity }) };
+}
+
+const dateRu = (d: Date) => d.getUTCDate() + ' ' + MONTHS_RU[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
+const dateEn = (d: Date) => d.getUTCDate() + ' ' + MONTHS_EN[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
+const dateShort = (d: Date) => String(d.getUTCDate()).padStart(2, '0') + '.' + String(d.getUTCMonth() + 1).padStart(2, '0') + '.' + d.getUTCFullYear();
+
+type TStyle = {
+  size: [number, number];
+  frame: (k: Kit) => void;
+  header: (k: Kit, t: TranscriptData, brand: Brand) => number;
+  contTop: (k: Kit) => number;
+  x0: number;
+  x1: (k: Kit) => number;
+  bottom: number;
+  th: { fill: string; text: string };
+  alt: string;
+  line: string;
+  footer: (k: Kit, t: TranscriptData, brand: Brand) => void;
+};
+
+/** Label / value pairs (student, programme, number, date). */
+function infoBlock(k: Kit, t: TranscriptData, x: number, y: number, w: number, cols: number, valueColor = k.ink) {
+  const rows: [string, string, string][] = [
+    ['Студент', 'Student', t.name],
+    ['Программа', 'Programme', t.program ? t.program + (t.level ? ' · ' + t.level : '') : '—'],
+    ['№ справки', 'Transcript №', t.number],
+    ['Дата выдачи', 'Issued', dateRu(t.issued) + ' / ' + dateEn(t.issued)],
+  ];
+  const cw = w / cols;
+  const rh = 32;
+  rows.forEach((r, i) => {
+    const cx = x + (i % cols) * cw;
+    const cy = y - Math.floor(i / cols) * rh;
+    k.page.drawText(r[0] + ' / ' + r[1], { x: cx, y: cy, size: 7.5, font: k.ital, color: hex(k.muted) });
+    let s = 11;
+    while (k.bold.widthOfTextAtSize(r[2], s) > cw - 10 && s > 7) s -= 0.5;
+    k.page.drawText(r[2], { x: cx, y: cy - 13, size: s, font: k.bold, color: hex(valueColor) });
+  });
+  return y - Math.ceil(rows.length / cols) * rh;
+}
+
+async function drawTranscript(pdf: PDFDocument, t: TranscriptData, brand: Brand, st: TStyle, sample: boolean) {
+  let k = await makeKit(pdf, st.size, brand);
+  const pages: Kit[] = [k];
+  st.frame(k);
+  let y = st.header(k, t, brand);
+  const x0 = st.x0;
+  const x1 = st.x1(k);
+  const W = x1 - x0;
+  const cw = [0.05, 0.12, 0.4, 0.13, 0.1, 0.2].map((f) => f * W);
+  const cx = [x0];
+  for (const w of cw) cx.push(cx[cx.length - 1] + w);
+  const heads: [string, string][] = [['№', ''], ['Код', 'Code'], ['Дисциплина', 'Course / exam'], ['Дата', 'Date'], ['Балл', 'Score'], ['Результат', 'Result']];
+  const head = () => {
+    k.page.drawRectangle({ x: x0, y: y - 26, width: W, height: 28, color: hex(st.th.fill) });
+    heads.forEach((h, i) => {
+      k.page.drawText(h[0], { x: cx[i] + 5, y: y - 10, size: 8.5, font: k.bold, color: hex(st.th.text) });
+      if (h[1]) k.page.drawText(h[1], { x: cx[i] + 5, y: y - 21, size: 7, font: k.ital, color: hex(st.th.text), opacity: 0.8 });
+    });
+    y -= 28;
+  };
+  const newPage = () => {
+    k = nextPage(k, st.size);
+    pages.push(k);
+    st.frame(k);
+    y = st.contTop(k);
+    k.page.drawText('Продолжение / Continued  ·  ' + t.name + '  ·  ' + t.number, { x: x0, y: y + 8, size: 8, font: k.ital, color: hex(k.muted) });
+    y -= 6;
+    head();
+  };
+  head();
+  if (!t.records.length) {
+    k.page.drawText('Записей об экзаменах пока нет / No exam records yet.', { x: x0 + 8, y: y - 20, size: 10, font: k.ital, color: hex(k.muted) });
+    y -= 36;
+  }
+  t.records.forEach((r, i) => {
+    const lines = wrap(r.title, k.bold, 9.5, cw[2] - 10);
+    const stageText = r.stages.length ? r.stages.map((s) => s.label + ' ' + s.score).join('  ·  ') : '';
+    const sl = stageText ? wrap(stageText, k.reg, 7.2, cw[2] - 10) : [];
+    const h = 10 + lines.length * 12 + sl.length * 9 + (r.serial ? 9 : 0);
+    if (y - h < st.bottom) newPage();
+    if (i % 2 === 1) k.page.drawRectangle({ x: x0, y: y - h, width: W, height: h, color: hex(st.alt) });
+    const ty = y - 14;
+    k.page.drawText(String(i + 1), { x: cx[0] + 5, y: ty, size: 9.5, font: k.reg, color: hex(k.ink) });
+    k.page.drawText(r.code, { x: cx[1] + 5, y: ty, size: 9, font: k.reg, color: hex(k.ink) });
+    let ly = ty;
+    for (const l of lines) {
+      k.page.drawText(l, { x: cx[2] + 5, y: ly, size: 9.5, font: k.bold, color: hex(k.ink) });
+      ly -= 12;
+    }
+    for (const l of sl) {
+      k.page.drawText(l, { x: cx[2] + 5, y: ly + 1, size: 7.2, font: k.reg, color: hex(k.muted) });
+      ly -= 9;
+    }
+    if (r.serial) k.page.drawText('№ ' + r.serial, { x: cx[2] + 5, y: ly + 1, size: 7, font: k.ital, color: hex(k.muted) });
+    k.page.drawText(dateShort(r.date), { x: cx[3] + 5, y: ty, size: 9, font: k.reg, color: hex(k.ink) });
+    k.page.drawText(r.score + '%', { x: cx[4] + 5, y: ty, size: 10, font: k.bold, color: hex(k.ink) });
+    k.page.drawText(r.passed ? 'Сдан / Passed' : 'Не сдан / Not passed', { x: cx[5] + 5, y: ty, size: 8.5, font: k.bold, color: hex(r.passed ? '#1E6B3A' : '#B3261E') });
+    y -= h;
+    dash(k.page, x0, y, x1, y, st.line, 0.4);
+  });
+  // summary
+  if (y - 44 < st.bottom) newPage();
+  const passed = t.records.filter((r) => r.passed);
+  const avg = passed.length ? Math.round(passed.reduce((a, r) => a + r.score, 0) / passed.length) : 0;
+  y -= 10;
+  k.page.drawRectangle({ x: x0, y: y - 26, width: W, height: 26, borderColor: hex(k.gold), borderWidth: 0.8 });
+  k.page.drawText('Итого / Summary:  сдано / passed ' + passed.length + ' из/of ' + t.records.length, { x: x0 + 10, y: y - 16.5, size: 8.5, font: k.bold, color: hex(k.ink) });
+  const avgTxt = 'Средний балл / Average score: ' + (passed.length ? avg + '%' : '—');
+  k.page.drawText(avgTxt, { x: x1 - 10 - k.bold.widthOfTextAtSize(avgTxt, 8.5), y: y - 16.5, size: 8.5, font: k.bold, color: hex(k.ink) });
+  st.footer(k, t, brand);
+  pages.forEach((p, i) => {
+    const s = 'Стр. ' + (i + 1) + ' / ' + pages.length;
+    const royal = st.size[0] > 800 && st.bottom === 138;
+    p.page.drawText(s, { x: royal ? p.W - 100 : p.W / 2 - p.reg.widthOfTextAtSize(s, 7.5) / 2, y: royal ? 46 : 26, size: 7.5, font: p.reg, color: hex(p.muted) });
+    if (sample) sampleMark(p);
+  });
+}
+
+const NOTE_RU = 'Справка сформирована электронно по данным института. Подлинность сертификатов можно проверить по ссылке ниже.';
+const noteLines = (k: Kit, t: TranscriptData, x: number, y: number, align: Align = 'l', size = 7) => {
+  const { put } = tx(k);
+  put(NOTE_RU, y, size, k.ital, k.muted, x, align);
+  put('Issued electronically from the institute records. Certificates can be checked at ' + t.verifyBase.replace(/^https?:\/\//, '') + '/certificates/<ID>', y - 9, size, k.ital, k.muted, x, align);
+};
+
+const T_TITLE_RU = 'АКАДЕМИЧЕСКАЯ СПРАВКА';
+const T_TITLE_EN = 'ACADEMIC TRANSCRIPT';
+
+function transcriptStyle(id: string): TStyle {
+  const PORT: [number, number] = [595.28, 841.89];
+  const LAND: [number, number] = [841.89, 595.28];
+  if (id === 'modern-portrait') {
+    return {
+      size: PORT,
+      frame: (k) => {
+        k.page.drawRectangle({ x: 0, y: 0, width: k.W, height: k.H, color: hex('#FFFFFF') });
+        k.page.drawRectangle({ x: 0, y: k.H - 128, width: k.W, height: 128, color: hex(k.ink) });
+        for (let q = -128; q < k.W + 128; q += 12) dash(k.page, q, k.H - 128, q + 128, k.H, k.gold, 0.5, 0.12);
+        k.page.drawRectangle({ x: 0, y: k.H - 132, width: k.W, height: 4, color: hex(k.gold) });
+        k.putLogo(k.W / 2, k.H / 2 - 30, 380, 0.04);
+        k.page.drawRectangle({ x: 0, y: 0, width: k.W, height: 18, color: hex(k.ink) });
+      },
+      header: (k, t, brand) => {
+        const { put, spaced } = tx(k);
+        k.putLogo(76, k.H - 64, 84);
+        spaced(brand.name.toUpperCase(), k.H - 48, 14, k.bold, 2, '#FFFFFF', 130, 'l');
+        put('Онлайн-институт  ·  Online institute', k.H - 62, 9, k.ital, GOLD_LT, 130, 'l');
+        spaced(T_TITLE_RU, k.H - 94, 17, k.bold, 2.5, '#FFFFFF', 130, 'l');
+        spaced(T_TITLE_EN, k.H - 111, 10, k.reg, 4, GOLD_LT, 130, 'l');
+        k.page.drawRectangle({ x: 48, y: k.H - 232, width: k.W - 96, height: 78, color: hex('#F3F6FC'), borderColor: hex('#D5DCEC'), borderWidth: 0.6 });
+        infoBlock(k, t, 62, k.H - 174, k.W - 124, 2);
+        return k.H - 252;
+      },
+      contTop: (k) => k.H - 160,
+      x0: 48,
+      x1: (k) => k.W - 48,
+      bottom: 150,
+      th: { fill: '#14203F', text: '#FFFFFF' },
+      alt: '#F3F6FC',
+      line: '#D5DCEC',
+      footer: (k, t, brand) => {
+        signer(k, brand.registrar.name, brand.registrar.title, k.W - 150, 98, 1, 150);
+        seal(k, brand, { issued: t.issued } as CertificateData, 120, 96, 0.6);
+        noteLines(k, t, 48, 52);
+      },
+    };
+  }
+  if (id === 'ledger-landscape') {
+    return {
+      size: LAND,
+      frame: (k) => {
+        k.page.drawRectangle({ x: 0, y: 0, width: k.W, height: k.H, color: hex('#FCFBF7') });
+        k.putLogo(k.W / 2 + 40, k.H / 2, 360, 0.05);
+        k.page.drawRectangle({ x: 0, y: 0, width: 66, height: k.H, color: hex(k.ink) });
+        k.page.drawRectangle({ x: 66, y: 0, width: 4, height: k.H, color: hex(k.gold) });
+        k.putLogo(33, k.H - 50, 46);
+        const label = 'ICON ENGINEERING INSTITUTE  ·  ' + 'АКАДЕМИЧЕСКАЯ СПРАВКА';
+        k.page.drawText(label, { x: 40, y: 40, size: 8, font: k.bold, color: hex(GOLD_LT), rotate: degrees(90) });
+        k.page.drawRectangle({ x: 88, y: 22, width: k.W - 88 - 24, height: k.H - 44, borderColor: hex(k.gold), borderWidth: 0.6 });
+      },
+      header: (k, t) => {
+        const { spaced } = tx(k);
+        spaced(T_TITLE_RU, k.H - 62, 22, k.bold, 5, k.ink, 108, 'l');
+        spaced(T_TITLE_EN, k.H - 80, 10.5, k.reg, 5, BLUE, 108, 'l');
+        dash(k.page, 108, k.H - 90, 178, k.H - 90, k.gold, 2);
+        return infoBlock(k, t, 108, k.H - 116, k.W - 108 - 50, 4) - 4;
+      },
+      contTop: (k) => k.H - 56,
+      x0: 108,
+      x1: (k) => k.W - 44,
+      bottom: 124,
+      th: { fill: '#14203F', text: '#FFFFFF' },
+      alt: '#F4F1E8',
+      line: '#D9D2BE',
+      footer: (k, t, brand) => {
+        signer(k, brand.registrar.name, brand.registrar.title, k.W - 150, 84, 1, 150);
+        seal(k, brand, { issued: t.issued } as CertificateData, k.W - 300, 80, 0.55);
+        noteLines(k, t, 108, 52);
+      },
+    };
+  }
+  if (id === 'royal-landscape') {
+    return {
+      size: LAND,
+      frame: (k) => {
+        const { page, W, H } = k;
+        page.drawRectangle({ x: 0, y: 0, width: W, height: H, color: hex('#FBF8F1') });
+        rosette(page, W / 2, H / 2, 17, 5, 4.2, 230, BLUE, 0.35, 0.1);
+        k.putLogo(W / 2, H / 2, 340, 0.05);
+        const mid = 26;
+        for (const [a, b, c, d] of [[14, H - mid, W - 14, H - mid], [14, mid, W - 14, mid], [mid, 14, mid, H - 14], [W - mid, 14, W - mid, H - 14]] as [number, number, number, number][]) {
+          wave(page, a, b, c, d, 4.5, 34, 0, BLUE, 0.6, 0.85);
+          wave(page, a, b, c, d, 4.5, 34, Math.PI, k.ink, 0.6, 0.85);
+        }
+        page.drawRectangle({ x: 10, y: 10, width: W - 20, height: H - 20, borderColor: hex(k.ink), borderWidth: 1.6 });
+        page.drawRectangle({ x: 13, y: 13, width: W - 26, height: H - 26, borderColor: hex(k.gold), borderWidth: 0.6 });
+        page.drawRectangle({ x: 38, y: 38, width: W - 76, height: H - 76, borderColor: hex(k.gold), borderWidth: 0.6 });
+        page.drawRectangle({ x: 40.5, y: 40.5, width: W - 81, height: H - 81, borderColor: hex(k.ink), borderWidth: 1.2 });
+      },
+      header: (k, t, brand) => {
+        const { put, spaced } = tx(k);
+        k.putLogo(k.W / 2, k.H - 82, 54);
+        spaced(brand.name.toUpperCase(), k.H - 122, 13, k.bold, 2.2, k.ink, k.W / 2);
+        spaced(T_TITLE_RU, k.H - 146, 20, k.bold, 5, k.ink, k.W / 2);
+        spaced(T_TITLE_EN, k.H - 161, 10, k.reg, 5, BLUE, k.W / 2);
+        put('№ ' + t.number, k.H - 177, 9.5, k.bold, '#B3261E', k.W / 2);
+        return infoBlock(k, t, 70, k.H - 202, k.W - 140, 4) - 6;
+      },
+      contTop: (k) => k.H - 70,
+      x0: 70,
+      x1: (k) => k.W - 70,
+      bottom: 138,
+      th: { fill: '#14203F', text: '#FFFFFF' },
+      alt: '#F2EFE4',
+      line: '#D9D2BE',
+      footer: (k, t, brand) => {
+        signer(k, brand.signatory.name, brand.signatory.title, 190, 84, 0, 150);
+        signer(k, brand.registrar.name, brand.registrar.title, k.W - 190, 84, 1, 150);
+        seal(k, brand, { issued: t.issued } as CertificateData, k.W / 2, 88, 0.55);
+        noteLines(k, t, k.W / 2, 50, 'c');
+      },
+    };
+  }
+  // classic-portrait (default)
+  return {
+    size: PORT,
+    frame: (k) => {
+      const { page, W, H } = k;
+      page.drawRectangle({ x: 0, y: 0, width: W, height: H, color: hex('#FBF7EC') });
+      k.putLogo(W / 2, H / 2 - 20, 340, 0.06);
+      page.drawRectangle({ x: 22, y: 22, width: W - 44, height: H - 44, borderColor: hex(k.ink), borderWidth: 2.2 });
+      page.drawRectangle({ x: 28, y: 28, width: W - 56, height: H - 56, borderColor: hex(k.gold), borderWidth: 1 });
+      page.drawRectangle({ x: 36, y: 36, width: W - 72, height: H - 72, borderColor: hex(k.gold), borderWidth: 1.2, borderDashArray: [1.2, 3.2] });
+      page.drawRectangle({ x: 42, y: 42, width: W - 84, height: H - 84, borderColor: hex(k.ink), borderWidth: 0.8 });
+      for (const [px, py] of [[42, 42], [W - 42, 42], [42, H - 42], [W - 42, H - 42]]) {
+        page.drawCircle({ x: px, y: py, size: 9, color: hex('#FBF7EC'), borderColor: hex(k.ink), borderWidth: 1 });
+        diamond(page, px, py, 3.5, k.gold);
+      }
+    },
+    header: (k, t, brand) => {
+      const { put, spaced } = tx(k);
+      k.putLogo(k.W / 2, k.H - 92, 66);
+      spaced(brand.name.toUpperCase(), k.H - 142, 14, k.bold, 2, k.ink, k.W / 2);
+      put('Онлайн-институт  ·  Online institute', k.H - 155, 9, k.ital, k.muted, k.W / 2);
+      dash(k.page, k.W / 2 - 80, k.H - 168, k.W / 2 + 80, k.H - 168, k.gold, 0.8);
+      diamond(k.page, k.W / 2, k.H - 168, 3, k.gold);
+      spaced(T_TITLE_RU, k.H - 196, 20, k.bold, 4, k.ink, k.W / 2);
+      spaced(T_TITLE_EN, k.H - 212, 10.5, k.reg, 5, GOLD_DK, k.W / 2);
+      const y = infoBlock(k, t, 64, k.H - 244, k.W - 128, 2);
+      return y - 6;
+    },
+    contTop: (k) => k.H - 76,
+    x0: 64,
+    x1: (k) => k.W - 64,
+    bottom: 140,
+    th: { fill: '#14203F', text: '#FFFFFF' },
+    alt: '#F4EFE0',
+    line: '#D9D2BE',
+    footer: (k, t, brand) => {
+      signer(k, brand.registrar.name, brand.registrar.title, k.W - 160, 104, 1, 150);
+      seal(k, brand, { issued: t.issued } as CertificateData, 120, 112, 0.55, true);
+      noteLines(k, t, k.W / 2, 56, 'c');
+    },
+  };
+}
+
+export async function buildTranscript(t: TranscriptData, brand: Brand = siteBrand, opts: { design?: string; sample?: boolean } = {}): Promise<Uint8Array> {
+  const pdf = await PDFDocument.create();
+  pdf.registerFontkit(fontkit);
+  await drawTranscript(pdf, t, brand, transcriptStyle(opts.design ?? DEFAULT_TRANSCRIPT_DESIGN), !!opts.sample);
+  return pdf.save();
 }
 
 async function drawNavy(pdf: PDFDocument, c: CertificateData, brand: Brand, opts: { sample?: boolean }) {

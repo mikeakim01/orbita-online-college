@@ -18,6 +18,7 @@ export default async function Certificates() {
           <h1>Certificates</h1>
           <p className="muted" style={{ margin: 0 }}>Each certificate has an ID that anyone can check on the verification page.</p>
         </div>
+        <a className="btn ghost sm" href="/profile/transcript"><Icon name="download" size={16} /> Academic transcript (PDF)</a>
       </div>
 
       {certs && certs.length ? (

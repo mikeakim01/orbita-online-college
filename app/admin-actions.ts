@@ -108,13 +108,14 @@ export async function updateCertificateDate(f: FormData): Promise<R> {
   return {};
 }
 
-/** Saves which certificate design is used for all certificate PDFs. */
+/** Saves which certificate or transcript design is used for all PDFs of that kind. */
 export async function chooseDesign(f: FormData): Promise<void> {
   await requireAdmin();
   const id = str(f, 'design');
-  const { isDesign } = await import('@/lib/certStyles');
-  if (!isDesign(id)) redirect('/admin/designs?error=Unknown+design');
-  const { error } = await createAdminClient().from('site_settings').upsert({ key: 'certificate_design', value: id });
+  const kind = str(f, 'kind') === 'transcript' ? 'transcript' : 'certificate';
+  const { isDesign, isTranscriptDesign } = await import('@/lib/certStyles');
+  if (!(kind === 'transcript' ? isTranscriptDesign(id) : isDesign(id))) redirect('/admin/designs?error=Unknown+design');
+  const { error } = await createAdminClient().from('site_settings').upsert({ key: kind === 'transcript' ? 'transcript_design' : 'certificate_design', value: id });
   if (error) {
     const hint = /site_settings/i.test(error.message) ? 'Run supabase/add-site-settings.sql in the Supabase SQL editor first.' : error.message;
     redirect('/admin/designs?error=' + encodeURIComponent(hint));

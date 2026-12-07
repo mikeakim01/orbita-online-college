@@ -10,3 +10,14 @@ export const CERT_DESIGNS = [
 export type DesignId = (typeof CERT_DESIGNS)[number]['id'];
 export const DEFAULT_DESIGN: DesignId = 'navy-landscape';
 export const isDesign = (v: unknown): v is DesignId => CERT_DESIGNS.some((d) => d.id === v);
+
+// Academic transcript designs.
+export const TRANSCRIPT_DESIGNS = [
+  { id: 'classic-portrait', name: 'Classic gold', orientation: 'Portrait', note: 'Cream paper, double gold frame, dotted rule and a ribbon seal.' },
+  { id: 'modern-portrait', name: 'Modern navy header', orientation: 'Portrait', note: 'Navy header band with the crest, light info cards and a clean table.' },
+  { id: 'ledger-landscape', name: 'Ledger', orientation: 'Landscape', note: 'Wide table with a navy side strip, ideal for long course lists.' },
+  { id: 'royal-landscape', name: 'Royal guilloche', orientation: 'Landscape', note: 'Guilloche border, centred crest, both signatures and a ribbon seal.' },
+] as const;
+export type TranscriptDesignId = (typeof TRANSCRIPT_DESIGNS)[number]['id'];
+export const DEFAULT_TRANSCRIPT_DESIGN: TranscriptDesignId = 'classic-portrait';
+export const isTranscriptDesign = (v: unknown): v is TranscriptDesignId => TRANSCRIPT_DESIGNS.some((d) => d.id === v);
