@@ -91,7 +91,7 @@ export default async function AdminApplications({ searchParams }: { searchParams
                       <div><span className="badge violet">{a.level}</span></div>
                       {a.statement && <details style={{ border: 0 }}><summary style={{ minHeight: 32, fontSize: 13 }}>Statement</summary><p className="small muted" style={{ whiteSpace: 'pre-wrap', maxWidth: 280 }}>{a.statement}</p></details>}
                     </td>
-                    <td data-label="Status"><span className={'badge ' + a.status}>{a.status}</span></td>
+                    <td data-label="Status"><span className={'badge ' + a.status}>{a.status}</span><div style={{ marginTop: 6 }}><span className={'badge ' + (a.fee_status === 'paid' ? 'ok' : '')}>{a.fee_status === 'paid' ? 'fee paid' : 'fee unpaid'}</span></div></td>
                     {site.docRules && (
                       <td data-label="Documents" className="docbox">
                         {mine.map((d) => (

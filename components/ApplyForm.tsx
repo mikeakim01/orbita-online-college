@@ -6,14 +6,7 @@ import { site } from '@/lib/site';
 import type { FormState } from '@/lib/types';
 import Scene, { sceneFor } from './Art';
 import Icon from './Icon';
-
-// Reads the yearly fee for a program from the text in lib/site.ts, so fees are edited in one place.
-function yearlyFee(feeText: string, program: string) {
-  const special = feeText.match(/\(([^$]+)\$([\d,]+)\)/);
-  if (special && special[1].trim() === program) return '$' + special[2];
-  const base = feeText.match(/\$([\d,]+)/);
-  return base ? '$' + base[1] : feeText;
-}
+import { yearlyFee } from '@/lib/catalog';
 
 const STEPS = ['Faculty', 'Level', 'Your reason', 'Review'];
 const TIERS = ['Entry', 'Mid', 'Pro'];
@@ -49,7 +42,7 @@ export default function ApplyForm({ initialProgram, initialLevel, initialCourse 
   const shown = facultyCourses.filter((c) => !tier || c.tier === tier);
   const course = isCert ? facultyCourses.find((c) => c.name === courseName) : undefined;
   const sentStatement = (course ? 'Course: ' + course.name + '\n' : '') + statement;
-  const fee = course ? '$' + course.fee.toLocaleString('en-US') + ' per course' : l.fee.includes('per course') ? l.fee : yearlyFee(l.fee, p.name) + ' per year';
+  const fee = course ? '$' + course.fee.toLocaleString('en-US') + ' per course' : l.fee.includes('per course') ? l.fee : yearlyFee(l.fee, p.name, l.name) + ' per year';
   const need = course ? course.prerequisite : l.entry;
   const go = (n: number) => {
     setStep(n);
@@ -103,7 +96,7 @@ export default function ApplyForm({ initialProgram, initialLevel, initialCourse 
                       <input type="radio" name="level-pick" checked={x === level} onChange={() => { setLevel(x); setCourseName(''); }} />
                       <span className="pt">{x}</span>
                       <span className="muted small">{lv?.duration}</span>
-                      <span className="small"><strong>{lv ? (lv.fee.includes('per course') ? lv.fee : yearlyFee(lv.fee, p.name) + ' / year') : ''}</strong></span>
+                      <span className="small"><strong>{lv ? (lv.fee.includes('per course') ? lv.fee : yearlyFee(lv.fee, p.name, lv.name) + ' / year') : ''}</strong></span>
                       <span className="tick" aria-hidden="true"><Icon name="check" size={16} /></span>
                     </label>
                   );

@@ -16,7 +16,7 @@ export default function Footer() {
               <small>{t('Engineering Institute', 'Инженерный институт')}</small>
             </span>
           </Link>
-          <p>{t('A technology-focused online institute offering Bachelor, Master and PhD degrees in Information Technology, Cyber Security and Satellite Systems.', 'Онлайн-институт технологической направленности: бакалавриат, магистратура и аспирантура по информационным технологиям, кибербезопасности и спутниковым системам.')}</p>
+          <p>{t('A technology-focused online institute offering Bachelor, Master and PhD degrees in Information Technology, Cyber Security, Satellite Systems, Renewable Energy and Water Engineering.', 'Онлайн-институт технологической направленности: бакалавриат, магистратура и аспирантура по информационным технологиям, кибербезопасности, спутниковым системам, возобновляемой энергетике и водной инженерии.')}</p>
           {site.accreditation && <p className="sf-status">{t('Recognition', 'Признание')}: {site.accreditation}</p>}
         </div>
 

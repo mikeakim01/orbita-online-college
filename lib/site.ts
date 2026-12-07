@@ -26,15 +26,15 @@ export const site: {
   "city": "Moscow, Russia",
   "accreditation": "",
   "intake": "February 2027",
-  "appFee": "$50",
+  "appFee": "$1,200",
   "disclaimer": "",
   "hero": {
-    "kicker": "IT · CYBER SECURITY · SATELLITE SYSTEMS",
+    "kicker": "IT · CYBER SECURITY · SATELLITE · ENERGY · WATER",
     "title": "Engineer the systems the world runs on.",
-    "text": "Online Bachelor, Master and PhD programs in Information Technology, Cyber Security and Satellite Systems."
+    "text": "Online Bachelor, Master and PhD programs in Information Technology, Cyber Security, Satellite Systems, Renewable Energy and Water Engineering."
   },
-  "programsHeading": "Three faculties. One institute.",
-  "programsIntro": "Three faculties, each offering Bachelor, Master and PhD programs. The modules listed are the core of each degree.",
+  "programsHeading": "Five faculties. One institute.",
+  "programsIntro": "Five faculties, each offering Bachelor, Master and PhD programs. The modules listed are the core of each degree.",
   "programs": [
     {
       "name": "Information Technology",
@@ -80,6 +80,36 @@ export const site: {
         "Earth-observation data",
         "Mission design project"
       ]
+    },
+    {
+      "name": "Renewable Energy Engineering",
+      "slug": "energy",
+      "native": "",
+      "blurb": "Bring reliable, affordable electricity to communities that still live without it.",
+      "careers": "solar and mini-grid engineer, power-systems engineer, energy-access planner, energy-storage engineer.",
+      "modules": [
+        "Solar photovoltaic systems",
+        "Power systems and mini-grids",
+        "Energy storage and batteries",
+        "Wind and hydropower",
+        "Energy access and policy",
+        "Off-grid system design project"
+      ]
+    },
+    {
+      "name": "Water and Environmental Engineering",
+      "slug": "water",
+      "native": "",
+      "blurb": "Deliver clean water, safe sanitation and climate-resilient infrastructure.",
+      "careers": "water-supply engineer, sanitation engineer, environmental consultant, flood and drought resilience planner.",
+      "modules": [
+        "Hydrology and water resources",
+        "Water treatment and supply",
+        "Sanitation and wastewater",
+        "Climate adaptation and flood management",
+        "Environmental impact assessment",
+        "Community water-system design project"
+      ]
     }
   ],
   "applyLevels": [
@@ -93,19 +123,19 @@ export const site: {
       "name": "Bachelor",
       "entry": "Secondary school certificate",
       "duration": "4 years",
-      "fee": "$3,500 per year (Satellite Systems $4,100)"
+      "fee": "$8,000 to $8,800 per year, depending on faculty"
     },
     {
       "name": "Master",
       "entry": "Bachelor degree",
       "duration": "2 years",
-      "fee": "$4,000 per year (Satellite Systems $4,600)"
+      "fee": "$8,500 to $9,200 per year, depending on faculty"
     },
     {
       "name": "PhD",
       "entry": "Master degree and research proposal",
       "duration": "3 years",
-      "fee": "$4,500 per year (Satellite Systems $5,100)"
+      "fee": "$9,000 to $9,500 per year, depending on faculty"
     }
   ],
   "docRules": {

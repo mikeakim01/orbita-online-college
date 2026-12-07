@@ -8,9 +8,11 @@ import SpaceHero from '@/components/SpaceHero';
 import Reveal from '@/components/Reveal';
 import ProgramExplorer from '@/components/ProgramExplorer';
 import { FAQ, SectionHeading } from '@/components/PageHeader';
+import FlagStrip from '@/components/FlagStrip';
+import { publicStats } from '@/lib/stats';
 
 export const metadata = {
-  title: { absolute: site.name + ': IT, Cyber Security and Satellite Systems online' },
+  title: { absolute: site.name + ': IT, Cyber Security, Satellite, Energy and Water Engineering online' },
   description: site.hero.text,
   alternates: { canonical: '/' },
   openGraph: { title: site.name, description: site.hero.text, url: '/', type: 'website' as const },
@@ -27,7 +29,7 @@ const steps = (t: (a: string, b: string) => string) => [
 const why = (t: (a: string, b: string) => string) =>
   [
     ['laptop', t('Flexible online learning', 'Гибкое онлайн-обучение'), t('Apply, upload documents, sit exams and manage your studies online, wherever you are.', 'Подавайте заявление, загружайте документы, сдавайте экзамены и управляйте учёбой онлайн из любой точки мира.')],
-    ['satellite', t('Technology-focused education', 'Технологическое образование'), t('Three faculties built around Information Technology, Cyber Security and Satellite Systems.', 'Три факультета: информационные технологии, кибербезопасность и спутниковые системы.')],
+    ['satellite', t('Technology-focused education', 'Технологическое образование'), t('Five faculties: Information Technology, Cyber Security, Satellite Systems, and two built around the energy and water challenges of developing countries.', 'Пять факультетов: информационные технологии, кибербезопасность, спутниковые системы и два факультета, посвящённых проблемам энергетики и водоснабжения развивающихся стран.')],
     ['book', t('Structured academic pathways', 'Понятный путь обучения'), t('Move from a Bachelor to a Master and on to a PhD in the same faculty.', 'Переходите от бакалавриата к магистратуре и аспирантуре на том же факультете.')],
     ['shield', t('Digital assessment', 'Цифровая оценка знаний'), t('Timed online exams are graded on the server, with limited attempts for fairness.', 'Онлайн-экзамены с ограничением по времени проверяются на сервере, число попыток ограничено.')],
     ['award', t('Verifiable certificates', 'Проверяемые сертификаты'), t('Every certificate has its own ID and a public page where anyone can confirm it.', 'У каждого сертификата есть собственный номер и публичная страница, где любой может его проверить.')],
@@ -42,7 +44,8 @@ const portal = (t: (a: string, b: string) => string) => [
   t('Receive notices about your application and documents', 'Получайте уведомления о заявлении и документах'),
 ];
 
-export default function Home() {
+export default async function Home() {
+  const stats = await publicStats();
   const { lang, t, d } = i18n();
   const STEPS = steps(t);
   const WHY = why(t);
@@ -83,6 +86,7 @@ export default function Home() {
               <li>{t('Technology education from Bachelor to doctoral level', 'Технологическое образование от бакалавриата до аспирантуры')}</li>
               <li>{t('Cyber security taught as a practical discipline', 'Кибербезопасность как практическая дисциплина')}</li>
               <li>{t('Satellite systems, from orbits to ground operations', 'Спутниковые системы: от орбит до наземных операций')}</li>
+              <li>{t('Energy and water engineering for the challenges developing countries face', 'Энергетика и водная инженерия для задач, стоящих перед развивающимися странами')}</li>
               <li>{t('Flexible digital learning and professional development', 'Гибкое цифровое обучение и профессиональное развитие')}</li>
             </ul>
             <p style={{ marginTop: 26 }}><Link className="more" href="/about">{t('Read about the institute', 'Подробнее об институте')} <Icon name="arrow" size={16} /></Link></p>
@@ -98,7 +102,7 @@ export default function Home() {
 
       <section className="band alt" aria-labelledby="fac-h">
         <div className="container">
-          <Reveal><SectionHeading kicker={t('Academic faculties', 'Факультеты')} title={t('Three faculties. One institute.', 'Три факультета. Один институт.')} lead={d(site.programsIntro)} action={<Link className="more" href="/faculties">{t('All faculties', 'Все факультеты')} <Icon name="arrow" size={16} /></Link>} /></Reveal>
+          <Reveal><SectionHeading kicker={t('Academic faculties', 'Факультеты')} title={t('Five faculties. One institute.', 'Пять факультетов. Один институт.')} lead={d(site.programsIntro)} action={<Link className="more" href="/faculties">{t('All faculties', 'Все факультеты')} <Icon name="arrow" size={16} /></Link>} /></Reveal>
           <div className="fac-grid">
             {site.programs.map((p, i) => (
               <Reveal key={p.slug} delay={i * 90}>
@@ -114,6 +118,21 @@ export default function Home() {
             ))}
           </div>
         </div>
+      </section>
+
+      <section className="band" aria-labelledby="world-h">
+        <div className="container">
+          <Reveal><SectionHeading kicker={t('Open to the world', 'Открыты для всего мира')} title={t('Applications welcome from students worldwide', 'Мы принимаем заявления от студентов со всего мира')} lead={t('Study online from wherever you are. These are some of the countries we welcome applicants from.', 'Учитесь онлайн, где бы вы ни находились. Вот лишь некоторые страны, из которых мы рады принимать заявления.')} /></Reveal>
+        </div>
+        <FlagStrip lang={lang} />
+        {stats && (
+          <div className="container">
+            <div className="pub-stats">
+              {stats.applications >= 25 && <div><strong>{stats.applications.toLocaleString('en-US')}</strong><span className="muted">{t('applications received', 'заявлений получено')}</span></div>}
+              {stats.certificates >= 25 && <div><strong>{stats.certificates.toLocaleString('en-US')}</strong><span className="muted">{t('certificates issued', 'сертификатов выдано')}</span></div>}
+            </div>
+          </div>
+        )}
       </section>
 
       <section className="band" id="programs" aria-labelledby="prog-h">
@@ -183,14 +202,14 @@ export default function Home() {
       <section className="band alt" id="admissions" aria-labelledby="adm-h">
         <div className="container two-col">
           <Reveal>
-            <SectionHeading kicker={t('Admissions', 'Поступление')} title={t('Applications open for ' + site.intake, 'Приём заявлений: ' + d(site.intake))} lead={t('Choose your faculty and level, send the online application (application fee ' + site.appFee + ') and upload your documents. You can follow the decision on your dashboard.', 'Выберите факультет и уровень, отправьте онлайн-заявление (регистрационный сбор ' + site.appFee + ') и загрузите документы. Решение можно отслеживать в личном кабинете.')} />
+            <SectionHeading kicker={t('Admissions', 'Поступление')} title={t('Applications open for ' + site.intake, 'Приём заявлений: ' + d(site.intake))} lead={t('Choose your faculty and level, send the online application and upload your documents. Once they are verified, you pay the ' + site.appFee + ' application fee with PayPal. You can follow the decision on your dashboard.', 'Выберите факультет и уровень, отправьте онлайн-заявление и загрузите документы. После их проверки оплатите регистрационный сбор ' + site.appFee + ' через PayPal. Решение можно отслеживать в личном кабинете.')} />
             <FAQ items={site.faq.slice(0, 4).map((f) => ({ q: d(f.q), a: d(f.a) }))} />
             <p style={{ marginTop: 22 }}><Link className="more" href="/admissions">{t('Full admissions information', 'Всё о поступлении')} <Icon name="arrow" size={16} /></Link></p>
           </Reveal>
           <Reveal delay={120}>
             <aside className="aside-card on-dark">
               <h3>{t('Next intake: ', 'Ближайший набор: ')}{d(site.intake)}</h3>
-              <p>{t('Application fee ' + site.appFee + '. Documents are uploaded after you apply.', 'Регистрационный сбор ' + site.appFee + '. Документы загружаются после подачи заявления.')}</p>
+              <p>{t('Application fee ' + site.appFee + ', paid by PayPal after your documents are verified.', 'Регистрационный сбор ' + site.appFee + ' оплачивается через PayPal после проверки документов.')}</p>
               <Link className="btn gold-solid lg" href="/apply">{t('Start your application', 'Подать заявление')}</Link>
               <Link className="btn on-navy" href="/admissions#fees">{t('See tuition and fees', 'Стоимость обучения')}</Link>
             </aside>

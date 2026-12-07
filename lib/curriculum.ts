@@ -20,6 +20,18 @@ const BACHELOR: Record<string, Block[]> = {
     { title: 'Year 3', items: ['Orbital Mechanics and Ballistics', 'Spacecraft Design', 'Onboard Systems (power, thermal, attitude control)', 'Radio Engineering and Antennas', 'Satellite Communications', 'Rocket Propulsion'] },
     { title: 'Year 4', items: ['Small Satellite and CubeSat Design', 'Flight Control Centre Operations', 'Earth Remote Sensing', 'Satellite Navigation (GNSS)', 'Spacecraft Testing', 'Industry Practicum', 'Final Examination and Graduation Thesis'] },
   ],
+  energy: [
+    { title: 'Year 1', items: ['Mathematical Analysis', 'Linear Algebra and Analytic Geometry', 'Physics', 'Chemistry', 'Engineering Graphics and CAD', 'Programming (Python, MATLAB)', 'Professional English'] },
+    { title: 'Year 2', items: ['Differential Equations', 'Thermodynamics', 'Electrical Circuits', 'Fluid Mechanics', 'Materials Science', 'Introduction to Energy Systems'] },
+    { title: 'Year 3', items: ['Solar Photovoltaic Systems', 'Power Electronics', 'Electrical Machines', 'Wind and Hydropower', 'Energy Storage and Batteries', 'Power System Analysis'] },
+    { title: 'Year 4', items: ['Mini-Grids and Rural Electrification', 'Smart Grids and Control', 'Energy Economics and Policy', 'Energy Efficiency and Audits', 'Industry Practicum', 'Final Examination and Graduation Thesis'] },
+  ],
+  water: [
+    { title: 'Year 1', items: ['Mathematical Analysis', 'Linear Algebra and Analytic Geometry', 'Physics', 'Chemistry', 'Engineering Graphics and CAD', 'Programming (Python, MATLAB)', 'Professional English'] },
+    { title: 'Year 2', items: ['Differential Equations', 'Fluid Mechanics', 'Hydrology', 'Environmental Chemistry and Microbiology', 'Soil Mechanics', 'Surveying and GIS'] },
+    { title: 'Year 3', items: ['Hydraulics and Hydraulic Structures', 'Water Treatment Engineering', 'Water Supply and Distribution Networks', 'Wastewater and Sanitation Engineering', 'Environmental Impact Assessment', 'Climate Change and Adaptation'] },
+    { title: 'Year 4', items: ['Flood and Drought Risk Management', 'Irrigation and Water for Food Security', 'Solid Waste Management', 'Water Policy and Project Management', 'Industry Practicum', 'Final Examination and Graduation Thesis'] },
+  ],
 };
 
 const MASTER: Record<string, Block[]> = {
@@ -35,6 +47,16 @@ const MASTER: Record<string, Block[]> = {
   satellite: [
     { title: 'Core modules', items: ['Advanced Spacecraft Dynamics', 'Mission Design', 'Satellite Communication Systems', 'Space Systems Reliability', 'Earth Remote Sensing Data Processing', 'Geoinformatics'] },
     { title: 'Applied focus', items: ['The design, assembly, testing and flight-operations cycle of small spacecraft'] },
+    { title: 'Research and thesis', items: ['Research work', 'Master’s dissertation and defence'] },
+  ],
+  energy: [
+    { title: 'Core modules', items: ['Advanced Power Systems', 'Renewable Energy Integration', 'Energy Storage Technologies', 'Energy Systems Modelling', 'Research Methodology'] },
+    { title: 'Applied focus', items: ['Design and financing of off-grid and mini-grid projects for rural communities'] },
+    { title: 'Research and thesis', items: ['Research work', 'Master’s dissertation and defence'] },
+  ],
+  water: [
+    { title: 'Core modules', items: ['Advanced Hydrology and Water Resources', 'Water and Wastewater Treatment Technologies', 'Climate Adaptation Engineering', 'Integrated Water Resources Management', 'Environmental Modelling and GIS', 'Research Methodology'] },
+    { title: 'Applied focus', items: ['Design of community water and sanitation systems in low-resource settings'] },
     { title: 'Research and thesis', items: ['Research work', 'Master’s dissertation and defence'] },
   ],
 };

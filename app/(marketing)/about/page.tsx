@@ -17,13 +17,13 @@ export default function About() {
   const { t, d } = i18n();
   return (
     <>
-      <PageHeader crumbs={[{ label: t('Home', 'Главная'), href: '/' }, { label: t('About Us', 'Об институте') }]} kicker={t('About the institute', 'Об институте')} title={t('About ' + site.name, site.name + ': об институте')} lead={t('A technology-focused online institute for Information Technology, Cyber Security and Satellite Systems.', 'Онлайн-институт технологической направленности: информационные технологии, кибербезопасность и спутниковые системы.')} />
+      <PageHeader crumbs={[{ label: t('Home', 'Главная'), href: '/' }, { label: t('About Us', 'Об институте') }]} kicker={t('About the institute', 'Об институте')} title={t('About ' + site.name, site.name + ': об институте')} lead={t('A technology-focused online institute for engineering and technology, from software and security to energy and water.', 'Онлайн-институт технологической направленности: от программного обеспечения и безопасности до энергетики и водных ресурсов.')} />
 
       <section className="band">
         <div className="container split">
           <Reveal className="prose2">
             <h2>{t('Who we are', 'Кто мы')}</h2>
-            <p>{t(site.name + ' is an online institute offering Bachelor, Master and PhD programs in three faculties: ' + site.programs.map((p) => p.name).join(', ') + '.', site.name + ' — онлайн-институт, предлагающий программы бакалавриата, магистратуры и аспирантуры на трёх факультетах: ' + site.programs.map((p) => d(p.name)).join(', ') + '.')}</p>
+            <p>{t(site.name + ' is an online institute offering Bachelor, Master and PhD programs in five faculties: ' + site.programs.map((p) => p.name).join(', ') + '.', site.name + ' — онлайн-институт, предлагающий программы бакалавриата, магистратуры и аспирантуры на пяти факультетах: ' + site.programs.map((p) => d(p.name)).join(', ') + '.')}</p>
             <p>{t('Students apply, upload their documents, sit exams and receive certificates through one online portal. Our programs are designed for learners who want practical technical skills and a clear route from a first degree to an advanced one.', 'Студенты подают заявления, загружают документы, сдают экзамены и получают сертификаты в одном онлайн-кабинете. Наши программы рассчитаны на тех, кто хочет получить практические технические навыки и понятный путь от первой степени к более высокой.')}</p>
             <h2>{t('Mission', 'Миссия')}</h2>
             <p>{t('To make rigorous technology education accessible online, and to give every graduate a credential that can be verified by anyone, anywhere.', 'Сделать серьёзное технологическое образование доступным онлайн и дать каждому выпускнику документ, который может проверить кто угодно и где угодно.')}</p>
@@ -49,7 +49,7 @@ export default function About() {
                 ['book', t('Clear pathways', 'Понятный путь'), t('Start with a Bachelor and continue to a Master and PhD in the same faculty.', 'Начните с бакалавриата и продолжите в магистратуре и аспирантуре на том же факультете.')],
                 ['shield', t('Fair assessment', 'Честная оценка'), t('Online exams are timed, graded on the server and limited to a fixed number of attempts.', 'Онлайн-экзамены ограничены по времени, проверяются на сервере и допускают ограниченное число попыток.')],
                 ['award', t('Credentials you can verify', 'Документы, которые можно проверить'), t('Each certificate carries a unique ID and a public verification page.', 'У каждого сертификата есть уникальный номер и публичная страница проверки.')],
-                ['satellite', t('Technology and innovation', 'Технологии и инновации'), t('Our Satellite Systems faculty teaches orbits, communications and ground operations.', 'Факультет спутниковых систем преподаёт орбиты, связь и наземные операции.')],
+                ['satellite', t('Technology and innovation', 'Технологии и инновации'), t('Our Satellite Systems faculty teaches orbits, communications and ground operations. Renewable Energy and Water and Environmental Engineering take on electricity access, clean water and climate resilience.', 'Факультет спутниковых систем преподаёт орбиты, связь и наземные операции. Факультеты возобновляемой энергетики и водной и экологической инженерии решают задачи доступа к электричеству, чистой воды и устойчивости к изменению климата.')],
                 ['users', t('Open to adult learners', 'Открыто для взрослых студентов'), t('Entry requirements are listed for every level.', 'Требования для поступления указаны для каждого уровня.')],
               ].map(([ic, t, d]) => (
                 <div className="feat" key={t}>

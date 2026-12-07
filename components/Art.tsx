@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
  * Original illustrations drawn for Icon Engineering Institute (no stock photos, no external files).
  * Every scene is a 400x240 SVG so it scales cleanly and works in light and dark mode.
  */
-export type SceneKind = 'it' | 'code' | 'cyber' | 'satellite' | 'crypto' | 'network' | 'cloud' | 'learn';
+export type SceneKind = 'it' | 'code' | 'cyber' | 'satellite' | 'crypto' | 'network' | 'cloud' | 'learn' | 'energy' | 'water';
 
 const COLORS: Record<SceneKind, [string, string]> = {
   it: ['#16365c', '#3478f6'],
@@ -15,6 +15,8 @@ const COLORS: Record<SceneKind, [string, string]> = {
   network: ['#0d1f38', '#1d6f9a'],
   cloud: ['#16365c', '#3478f6'],
   learn: ['#0d1f38', '#3478f6'],
+  energy: ['#0d1f38', '#b45309'],
+  water: ['#071426', '#0e7490'],
 };
 
 const W = '#ffffff';
@@ -96,6 +98,40 @@ function Motif({ kind }: { kind: SceneKind }): ReactNode {
           ))}
         </g>
       );
+    case 'energy':
+      return (
+        <g>
+          <circle cx="318" cy="62" r="26" fill="#fbbf24" />
+          {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
+            <path key={a} d="M318 22v-12" stroke="#fbbf24" strokeWidth="4" strokeLinecap="round" transform={`rotate(${a} 318 62)`} />
+          ))}
+          <path d="M40 200h320" stroke={W} strokeWidth="3" strokeLinecap="round" opacity=".6" />
+          <g transform="translate(70 120) skewX(-14)">
+            <rect width="120" height="64" rx="4" fill="#1d4ed8" stroke={W} strokeWidth="3" />
+            <path d="M30 0v64M60 0v64M90 0v64M0 21h120M0 42h120" stroke={W} strokeWidth="2" opacity=".7" />
+          </g>
+          <path d="M120 188v14M160 188v14" stroke={W} strokeWidth="4" />
+          <g transform="translate(262 70)">
+            <path d="M0 130V30" stroke={W} strokeWidth="5" strokeLinecap="round" />
+            <circle cx="0" cy="26" r="6" fill={W} />
+            {[0, 120, 240].map((a) => (
+              <path key={a} d="M0 26L0-22" stroke={W} strokeWidth="5" strokeLinecap="round" transform={`rotate(${a} 0 26)`} />
+            ))}
+          </g>
+        </g>
+      );
+    case 'water':
+      return (
+        <g>
+          <path d="M200 40c34 42 52 72 52 98a52 52 0 01-104 0c0-26 18-56 52-98z" fill="#38bdf8" stroke={W} strokeWidth="4" />
+          <path d="M176 140a24 24 0 0024 24" stroke={W} strokeWidth="4" strokeLinecap="round" fill="none" opacity=".8" />
+          <path d="M20 196c30-14 50 14 80 0s50 14 80 0 50 14 80 0 50 14 80 0 40 8 60 0" stroke="#67e8f9" strokeWidth="4" strokeLinecap="round" fill="none" />
+          <path d="M20 214c30-14 50 14 80 0s50 14 80 0 50 14 80 0 50 14 80 0 40 8 60 0" stroke={W} strokeWidth="3" strokeLinecap="round" fill="none" opacity=".5" />
+          {[[70, 70], [330, 80], [60, 140], [340, 150]].map(([x, y]) => (
+            <path key={x + '' + y} d={`M${x} ${y}c6 8 9 13 9 17a9 9 0 01-18 0c0-4 3-9 9-17z`} fill={W} opacity=".7" />
+          ))}
+        </g>
+      );
     case 'code':
       return (
         <g>
@@ -163,9 +199,13 @@ export function sceneFor(name: string, faculty?: string): SceneKind {
   if (/cloud|devops|container/.test(n)) return 'cloud';
   if (/network|routing|switching/.test(n)) return 'network';
   if (/web|python|code|software/.test(n)) return 'code';
+  if (/energy|solar|power|wind|battery|grid|electric/.test(n)) return 'energy';
+  if (/water|sanitation|hydro|environment|flood|irrigation/.test(n)) return 'water';
   if (/satellite|radio|antenna|ground|earth|orbit|space/.test(n)) return 'satellite';
   if (/cyber|security|hack|incident|forensic|defen/.test(n)) return 'cyber';
   if (faculty === 'cyber') return 'cyber';
   if (faculty === 'satellite') return 'satellite';
+  if (faculty === 'energy') return 'energy';
+  if (faculty === 'water') return 'water';
   return 'it';
 }

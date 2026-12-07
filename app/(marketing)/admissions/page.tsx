@@ -15,9 +15,9 @@ export const metadata = {
 
 const process = (t: (a: string, b: string) => string) => [
   [t('Choose your program', 'Выберите программу'), t('Pick a faculty and a level: Bachelor, Master or PhD.', 'Выберите факультет и уровень: бакалавриат, магистратура или аспирантура.')],
-  [t('Apply online', 'Подайте заявление онлайн'), t('Create an account and send the application. The application fee is ' + site.appFee + '.', 'Создайте аккаунт и отправьте заявление. Регистрационный сбор — ' + site.appFee + '.')],
+  [t('Apply online', 'Подайте заявление онлайн'), t('Create an account and send the application.', 'Создайте аккаунт и отправьте заявление.')],
   [t('Upload your documents', 'Загрузите документы'), t('The next screen lists the files your level needs. Add or replace them until a decision is made.', 'На следующем экране перечислены нужные файлы. Добавляйте или заменяйте их до принятия решения.')],
-  [t('Admissions review', 'Рассмотрение заявления'), t('An officer checks your documents and decides. You see the result on your dashboard.', 'Сотрудник проверяет документы и принимает решение. Результат виден в личном кабинете.')],
+  [t('Admissions review', 'Рассмотрение заявления'), t('An officer checks your documents. Once they are verified, you pay the ' + site.appFee + ' application fee securely with PayPal. You see the decision on your dashboard.', 'Сотрудник проверяет документы. После проверки вы оплачиваете регистрационный сбор ' + site.appFee + ' через PayPal. Решение видно в личном кабинете.')],
   [t('Start learning', 'Начните учиться'), t('Once approved, sign in to your portal to take exams and earn certificates.', 'После зачисления войдите в кабинет, сдавайте экзамены и получайте сертификаты.')],
 ];
 

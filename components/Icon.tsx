@@ -107,6 +107,17 @@ const P: Record<string, ReactNode> = {
       <path d="M4 8l4 4M16 12l4 4M5 5l3 3M16 16l3 3M12 15c0 3-2 5-6 6" />
     </>
   ),
+  bolt: (
+    <>
+      <path d="M13 2L5 13h6l-1 9 8-11h-6z" />
+    </>
+  ),
+  drop: (
+    <>
+      <path d="M12 3c4 5 6 8 6 11a6 6 0 01-12 0c0-3 2-6 6-11z" />
+      <path d="M9.5 15a2.5 2.5 0 002.5 2.5" />
+    </>
+  ),
   book: (
     <>
       <path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1z" />
@@ -172,7 +183,7 @@ export default function Icon({ name, size = 20, className, label }: { name: stri
 
 /** Icon for a faculty, by its slug. */
 export function ProgramIcon({ slug, size = 20 }: { slug?: string; size?: number }) {
-  const name = slug === 'cyber' ? 'lock' : slug === 'satellite' ? 'satellite' : 'laptop';
+  const name = slug === 'cyber' ? 'lock' : slug === 'satellite' ? 'satellite' : slug === 'energy' ? 'bolt' : slug === 'water' ? 'drop' : 'laptop';
   return (
     <span className={'progico ' + (slug ?? '')}>
       <Icon name={name} size={size} />

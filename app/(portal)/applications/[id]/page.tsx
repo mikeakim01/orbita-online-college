@@ -4,11 +4,14 @@ import Icon, { ProgramIcon } from '@/components/Icon';
 import { site } from '@/lib/site';
 import { slotsFor, missingFor } from '@/lib/documents';
 import { requireSession, day } from '@/lib/portal';
+import { startPayment } from '@/app/payment-actions';
+import { APPLICATION_FEE_LABEL } from '@/lib/payments';
+import { paypalConfigured } from '@/lib/paypal';
 
 export const metadata = { title: 'Application' };
 export const dynamic = 'force-dynamic';
 
-export default async function ApplicationDetail({ params }: { params: { id: string } }) {
+export default async function ApplicationDetail({ params, searchParams }: { params: { id: string }; searchParams: { paid?: string; payerror?: string } }) {
   const { supabase, user } = await requireSession('/applications/' + params.id);
   const { data: a } = await supabase.from('applications').select('*').eq('id', params.id).eq('user_id', user.id).maybeSingle();
   if (!a) notFound();
@@ -18,6 +21,9 @@ export default async function ApplicationDetail({ params }: { params: { id: stri
   const miss = missingFor(a.level, (docs ?? []).map((d) => d.doc_type as string));
   const prog = site.programs.find((p) => p.name === a.program);
   const level = site.levels.find((l) => l.name === a.level);
+  const needDocs = rules.filter((r) => r.required);
+  const docsVerified = needDocs.length > 0 && needDocs.every((r) => (docs ?? []).some((d) => d.doc_type === r.key && d.verified));
+  const paid = a.fee_status === 'paid';
   const course = /^Course: (.+)$/m.exec(a.statement ?? '')?.[1];
   const statement = (a.statement ?? '').replace(/^Course: .+\n?/m, '').trim();
 
@@ -88,6 +94,28 @@ export default async function ApplicationDetail({ params }: { params: { id: stri
         </div>
 
         <aside className="stack">
+          {searchParams.paid && paid && <p className="okmsg" role="status">Payment received. Thank you.</p>}
+          {searchParams.payerror && <p role="alert" className="alert">{searchParams.payerror}</p>}
+          {a.status !== 'rejected' && (
+            <div className="card" style={paid ? undefined : docsVerified ? { borderColor: 'rgba(245,185,66,.5)' } : undefined}>
+              <h3>Application fee</h3>
+              <p className="muted" style={{ margin: '0 0 12px' }}>{APPLICATION_FEE_LABEL} (one-time, US dollars), paid securely through PayPal.</p>
+              {paid ? (
+                <p style={{ margin: 0 }}><span className="badge ok">paid</span> {a.fee_paid_at ? 'on ' + day(a.fee_paid_at) : ''}</p>
+              ) : docsVerified ? (
+                paypalConfigured() ? (
+                  <form action={startPayment}>
+                    <input type="hidden" name="applicationId" value={a.id} />
+                    <button className="btn gold" type="submit">Pay {APPLICATION_FEE_LABEL} with PayPal</button>
+                  </form>
+                ) : (
+                  <p className="muted" style={{ margin: 0 }}>Your documents are verified. Online payment is being set up; admissions will contact you with payment details.</p>
+                )
+              ) : (
+                <p className="muted" style={{ margin: 0 }}>You can pay once admissions has verified all your required documents.</p>
+              )}
+            </div>
+          )}
           {a.docs_note && (
             <div className="card" style={{ borderColor: 'rgba(245,185,66,.5)' }}>
               <h3><Icon name="mail" size={18} /> Message from admissions</h3>

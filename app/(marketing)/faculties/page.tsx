@@ -8,7 +8,7 @@ import { i18n } from '@/lib/i18n';
 
 export const metadata = {
   title: 'Faculties',
-  description: 'The three faculties of ' + site.name + ': ' + site.programs.map((p) => p.name).join(', ') + '.',
+  description: 'The five faculties of ' + site.name + ': ' + site.programs.map((p) => p.name).join(', ') + '.',
   alternates: { canonical: '/faculties' },
   openGraph: { title: 'Faculties at ' + site.name, url: '/faculties', type: 'website' as const },
 };

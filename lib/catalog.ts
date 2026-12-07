@@ -33,8 +33,20 @@ export function categoryOf(c: { name: string; faculty: string }): string {
 }
 export const CATEGORIES = () => Array.from(new Set(courses().map(categoryOf))).sort();
 
-/** Yearly fee for a degree level, read from the fee text in site.ts. */
-export function yearlyFee(feeText: string, program: string) {
+/** Annual tuition in US dollars by faculty name and degree level. All between $8,000 and $9,500. */
+export const TUITION: Record<string, Record<string, number>> = {
+  'Information Technology': { Bachelor: 8000, Master: 8500, PhD: 9000 },
+  'Cyber Security': { Bachelor: 8200, Master: 8700, PhD: 9200 },
+  'Satellite Systems': { Bachelor: 8800, Master: 9200, PhD: 9500 },
+  'Renewable Energy Engineering': { Bachelor: 8000, Master: 8500, PhD: 9000 },
+  'Water and Environmental Engineering': { Bachelor: 8000, Master: 8500, PhD: 9000 },
+};
+export const tuitionFor = (program: string, level: string): number | undefined => TUITION[program]?.[level];
+
+/** Yearly fee for a degree level: the tuition table first, then the fee text in site.ts. */
+export function yearlyFee(feeText: string, program: string, level?: string) {
+  const t = level ? tuitionFor(program, level) : undefined;
+  if (t) return '$' + t.toLocaleString('en-US');
   const special = feeText.match(/\(([^$]+)\$([\d,]+)\)/);
   if (special && special[1].trim() === program) return '$' + special[2];
   const base = feeText.match(/\$([\d,]+)/);
@@ -43,7 +55,7 @@ export function yearlyFee(feeText: string, program: string) {
 export const feeLabel = (levelName: string, program: string) => {
   const l = site.levels.find((x) => x.name === levelName);
   if (!l) return '';
-  return l.fee.includes('per course') ? l.fee : yearlyFee(l.fee, program) + ' per year';
+  return l.fee.includes('per course') ? l.fee : yearlyFee(l.fee, program, levelName) + ' per year';
 };
 
 /** A degree programme is a faculty at a level, for example "Master in Cyber Security". */
